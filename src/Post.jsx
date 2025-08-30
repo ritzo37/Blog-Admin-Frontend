@@ -1,11 +1,31 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./Post.module.css";
-function Post({ postId, title, authorName }) {
+let postUrl = "http://localhost:3000/author/posts/";
+function Post({ postId, title, authorName, setPosts, posts }) {
   let navigate = useNavigate();
+
   function expandPost() {
     const navigateUrl = `/posts/${postId}`;
     navigate(navigateUrl);
   }
+
+  function editPost() {
+    const navigateUrl = `/posts/edit/` + postId;
+    navigate(navigateUrl);
+  }
+
+  async function deletePost() {
+    const token = JSON.parse(localStorage.getItem("token"));
+    await fetch(postUrl + postId, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const newPosts = posts.filter((currPost) => currPost.postId !== postId);
+    setPosts(newPosts);
+  }
+
   return (
     <>
       <div className={styles.postContainer}>
@@ -13,6 +33,12 @@ function Post({ postId, title, authorName }) {
         <p>Author : {authorName}</p>
         <button onClick={expandPost} className={styles.button}>
           View More
+        </button>
+        <button onClick={editPost} className={styles.button}>
+          Edit Post
+        </button>
+        <button onClick={deletePost} className={styles.button}>
+          Delete
         </button>
       </div>
     </>

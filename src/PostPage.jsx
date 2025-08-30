@@ -23,6 +23,9 @@ function PostPage() {
     };
     getPosts();
   }, [navigate]);
+  function handleAddPost() {
+    navigate("/posts/add");
+  }
   return (
     <>
       <div className={styles.postsContainer}>
@@ -33,9 +36,14 @@ function PostPage() {
               title={currPost.title}
               authorName={currPost.author.name}
               postId={currPost.postId}
+              setPosts={setPosts}
+              posts={posts}
             ></Post>
           );
         })}
+        <button className={styles.button} onClick={handleAddPost}>
+          Add Post
+        </button>
       </div>
     </>
   );

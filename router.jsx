@@ -4,7 +4,9 @@ import Error from "./src/Error";
 import LogIn from "./src/LogIn";
 import AlreadyLoggedIn from "./src/AlreadyLoggin";
 import PostPage from "./src/PostPage";
+import EditPost from "./src/EditPost";
 import ExpandedPost from "./src/ExpandedPost";
+import AddPost from "./src/AddPost";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -26,6 +28,14 @@ const router = createBrowserRouter([
       {
         path: "/posts/:postId",
         element: <ExpandedPost />,
+      },
+      {
+        path: "/posts/edit/:postId",
+        element: <EditPost />,
+      },
+      {
+        path: "/posts/add",
+        element: <AddPost />,
       },
       //   {
       //     index: true,

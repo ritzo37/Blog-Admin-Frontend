@@ -1,5 +1,15 @@
 .postsContainer {
-  padding: 20px;
+  padding: 1%;
   display: flex;
   justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.button {
+  max-width: fit-content;
+  border: 2px solid black;
+  background-color: white;
+  padding: 15px;
+  margin: 1%;
 }
