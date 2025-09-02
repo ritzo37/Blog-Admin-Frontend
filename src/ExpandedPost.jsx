@@ -11,8 +11,8 @@ function ExpandedPost() {
   const [post, setPost] = useState();
   const [state, setState] = useState("loading");
   const [totalComments, setTotalComments] = useState();
-  const [startingCommentIndex, setStartingCommentIndex] = useState(0);
-  const [endingCommentIndex, setEndingCommentIndex] = useState();
+  const [pageNumber, setPageNumber] = useState(1);
+  const [comments, setComments] = useState();
   const postId = params.postId;
   function getFormattedDate(oldDate) {
     let newDate = "";
@@ -24,32 +24,36 @@ function ExpandedPost() {
   }
   useEffect(() => {
     const token = JSON.parse(localStorage.getItem("token"));
-    const getPostData = async function () {
-      const response = await fetch(postUrl + `/${postId}`, {
+    const getData = async function () {
+      const responseForPostData = await fetch(postUrl + `/${postId}`, {
         method: "GET",
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
-      if (response.status === 401) {
+      const resopnseForCommentsOnPost = await fetch(
+        `http://localhost:3000/posts/${postId}/comments/${pageNumber}`
+      );
+      const responseForTotalComments = await fetch(
+        `http://localhost:3000/posts/${postId}/comments/total`
+      );
+      if (responseForPostData.status === 401) {
         navigate("/log-in");
       }
-      const currPost = await response.json();
-      setPost(currPost);
-      setTotalComments(currPost.comments.length);
-      setEndingCommentIndex(Math.min(currPost.comments.length, 5));
+      const postData = await responseForPostData.json();
+      const commentsData = await resopnseForCommentsOnPost.json();
+      const totalComments = await responseForTotalComments.json();
+      setPost(postData);
+      setTotalComments(totalComments);
+      setComments(commentsData);
       setState("loaded");
     };
-    getPostData();
-  }, [postId, navigate, totalComments]);
+    getData();
+  }, [pageNumber, navigate, postId]);
 
   if (state === "loading") {
     return <h1>Loading....</h1>;
   } else {
-    let comments = post.comments.slice(
-      startingCommentIndex,
-      endingCommentIndex
-    );
     return (
       <div className={styles.postContainer}>
         <div className={styles.headingPost}>
@@ -68,27 +72,29 @@ function ExpandedPost() {
         <p className={styles.content}>{post.content}</p>
         <h1 className={styles.commentsHeading}>Comments :</h1>
         <div className={styles.commentsContainer}>
-          {comments.map((currComment) => {
-            return (
-              <Comment
-                key={currComment.cid}
-                commentContent={currComment.content}
-                author={currComment.user.name}
-                upvotes={currComment.upvotes.length}
-                downvotes={currComment.downvotes.length}
-                commentId={currComment.cid}
-                postId={post.postId}
-                replies={currComment.replies}
-                postUrl={`http://localhost:3000/posts/${postId}`}
-                setTotalComments={setTotalComments}
-                setPost={setPost}
-              ></Comment>
-            );
-          })}
+          {comments.length > 0 &&
+            comments.map((currComment) => {
+              return (
+                <Comment
+                  key={currComment.cid}
+                  commentContent={currComment.content}
+                  author={currComment.user.name}
+                  upvotes={currComment.upvotes.length}
+                  downvotes={currComment.downvotes.length}
+                  commentId={currComment.cid}
+                  postId={post.postId}
+                  replies={currComment.replies}
+                  postUrl={`http://localhost:3000/posts/${postId}/`}
+                  setTotalComments={setTotalComments}
+                  setComments={setComments}
+                  pageNumber={pageNumber}
+                ></Comment>
+              );
+            })}
         </div>
         <Pagination
-          setStartingCommentIndex={setStartingCommentIndex}
-          setEndingCommentIndex={setEndingCommentIndex}
+          pageNumber={pageNumber}
+          setPageNumber={setPageNumber}
           totalComments={totalComments}
         ></Pagination>
       </div>

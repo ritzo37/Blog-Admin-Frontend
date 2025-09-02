@@ -38,6 +38,7 @@ function PostPage() {
               postId={currPost.postId}
               setPosts={setPosts}
               posts={posts}
+              published={currPost.published}
             ></Post>
           );
         })}

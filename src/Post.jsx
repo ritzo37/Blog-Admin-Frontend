@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import styles from "./Post.module.css";
 let postUrl = "http://localhost:3000/author/posts/";
-function Post({ postId, title, authorName, setPosts, posts }) {
+function Post({ postId, title, authorName, setPosts, posts, published }) {
   let navigate = useNavigate();
 
   function expandPost() {
@@ -26,6 +26,27 @@ function Post({ postId, title, authorName, setPosts, posts }) {
     setPosts(newPosts);
   }
 
+  async function handlePublish() {
+    const token = JSON.parse(localStorage.getItem("token"));
+    await fetch(postUrl + postId + "/publishToggle", {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    const newPosts = posts.map((currPost) => {
+      if (currPost.postId === postId) {
+        return {
+          ...currPost,
+          published: !published,
+        };
+      } else {
+        return currPost;
+      }
+    });
+    setPosts(newPosts);
+  }
+
   return (
     <>
       <div className={styles.postContainer}>
@@ -39,6 +60,9 @@ function Post({ postId, title, authorName, setPosts, posts }) {
         </button>
         <button onClick={deletePost} className={styles.button}>
           Delete
+        </button>
+        <button className={styles.button} onClick={handlePublish}>
+          {published ? "Unpublish" : "Publish"}
         </button>
       </div>
     </>

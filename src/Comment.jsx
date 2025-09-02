@@ -8,20 +8,25 @@ function Comment({
   downvotes,
   replies,
   postUrl,
+  setComments,
   setTotalComments,
-  setPost,
+  pageNumber,
 }) {
   const token = JSON.parse(localStorage.getItem("token"));
   async function handleUpvote() {}
   async function handleDownvote() {}
   async function handleDelete() {
-    const url = postUrl + "/comments/" + commentId;
+    const url = postUrl + "comments/" + commentId;
     await fetch(url, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
       },
     });
+    const newCommentsData = postUrl + "comments/" + pageNumber;
+    const res = await fetch(newCommentsData);
+    const data = await res.json();
+    setComments(data);
     setTotalComments((prev) => {
       return prev - 1;
     });
@@ -46,13 +51,14 @@ function Comment({
         {replies.map((currReply) => {
           return (
             <Reply
-              key={currReply.id}
+              key={currReply.cid}
               authorName={currReply.user.name}
               content={currReply.content}
               postUrl={postUrl}
-              replyId={currReply.id}
-              setPost={setPost}
               commentId={commentId}
+              replyId={currReply.cid}
+              setComments={setComments}
+              pageNumber={pageNumber}
             ></Reply>
           );
         })}

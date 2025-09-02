@@ -1,31 +1,21 @@
 import styles from "./Pagination.module.css";
-import { useState } from "react";
 export default function Pagination({
-  setStartingCommentIndex,
-  setEndingCommentIndex,
+  setPageNumber,
   totalComments,
+  pageNumber,
 }) {
-  const [clickedPage, setClickedPage] = useState(1);
   let pages = [];
   const pagesReq = Math.ceil(totalComments / 5);
   for (let i = 1; i <= pagesReq; i++) {
     pages.push(i);
   }
   function handlePageClick(currPage) {
-    let prevIndexes = (currPage - 1) * 5;
-    let startingCommentIndex = prevIndexes + 1;
-    let endingCommentIndex = Math.min(
-      startingCommentIndex + 5,
-      totalComments + 1
-    );
-    setStartingCommentIndex(startingCommentIndex);
-    setEndingCommentIndex(endingCommentIndex);
-    setClickedPage(currPage);
+    setPageNumber(currPage);
   }
   return (
     <div className={styles.pageContainer}>
       {pages.map((currPage) => {
-        if (currPage === clickedPage) {
+        if (currPage === pageNumber) {
           return (
             <button
               className={styles.clickedPageDiv}

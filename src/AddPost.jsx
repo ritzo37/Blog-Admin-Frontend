@@ -33,7 +33,7 @@ export default function AddPost() {
           onChange={(e) => setTitle(e.target.value)}
         />
         <label htmlFor="Content">Content</label>
-        <input
+        <textarea
           type="text"
           id="content"
           value={content}
